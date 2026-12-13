@@ -14,7 +14,7 @@ Package `@kumix/worker`, CLI `kumix-worker`. Node `>=24`, package manager `bun@1
 | `tests/`       | Vitest (`tests/vitest.config.ts`; `@` → `../src`)  |
 | `src/index.ts` | Public package API — renames/removals are breaking |
 
-Entrypoints: `src/cli.ts` (CLI), `src/http/app.ts` (routes). Schema bootstrapped in `getDb()` via `CREATE TABLE IF NOT EXISTS` — **no migration runner**. Schema changes need manual `ALTER` or drop-recreate. One ad-hoc helper: `tryColumnMigration` (e.g. `youtube_live_url`, `keyframe_interval`).
+Entrypoints: `src/cli.ts` (CLI), `src/http/app.ts` (routes), `src/http/openapi.ts` (vendored OpenAPI generator for `doc()`/`/openapi` — do not reintroduce `hono-openapi`, not hono 5 compatible). Schema bootstrapped in `getDb()` via `CREATE TABLE IF NOT EXISTS` — **no migration runner**. Schema changes need manual `ALTER` or drop-recreate. One ad-hoc helper: `tryColumnMigration` (e.g. `youtube_live_url`, `keyframe_interval`).
 
 ## Install & commands
 
@@ -31,7 +31,7 @@ Root install alone does **not** install frontend deps; `types:check` / `build` f
 bun run dev            # API :8080 (node --watch --import tsx) + Vite :8000 (proxies /api)
 bun run build          # clean → tsc → fix:esm → frontend:build → copy public → verify
 bun run types:check    # backend + frontend
-bun run lint           # biome check
+bun run lint           # biome check, worker + dashboard
 bun run test           # must run from repo root
 bun run bump           # bumpp; git tag vX.Y.Z must match package.json
 ```
@@ -141,7 +141,7 @@ bun run test -- tests/http/api-crud.test.ts     # single file
 
 ## CI / release
 
-- CI: dual install → types:check → lint → test → build.
+- CI: `.github/workflows/lint.yml` → composite `.github/actions/checks` (dual install → lint → types:check → test → build). `bun run lint` from the root already covers `frontend/`; the dashboard has no lint script of its own. `release.yml` repeats the same steps inline; keep both in sync.
 - Release on `v*` tags: NPM (`NPM_TOKEN`) + multi-arch Docker (GHCR + Docker Hub secrets). Tag must equal `package.json` version.
 
 `CLAUDE.md` points here — keep this file the single agent source of truth.

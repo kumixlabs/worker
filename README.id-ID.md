@@ -13,6 +13,24 @@ CLI: `kumix-worker`
 
 ## Quick Start
 
+### One-line install (VPS Ubuntu / Debian)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/kumixlabs/worker/main/install.sh | sudo bash
+```
+
+Menjalankan `apt update && upgrade`, memasang Node.js 24 + FFmpeg, menginstal worker, mengonfigurasi systemd dengan auto-start, dan mencetak URL dashboard. Semua dalam satu perintah — tinggal buka `http://<ip-server>:8080` setelah selesai. **Wajib dijalankan sebagai root** (`sudo`). Tanpa sudo, installer akan menolak dan meminta dijalankan ulang dengan `sudo`.
+
+Opsi:
+
+```bash
+# Port + timezone kustom
+curl -fsSL https://raw.githubusercontent.com/kumixlabs/worker/main/install.sh | sudo bash -s -- --port 9090 --timezone UTC
+
+# Uninstall semuanya (service + package + data)
+curl -fsSL https://raw.githubusercontent.com/kumixlabs/worker/main/install.sh | sudo bash -s -- --uninstall
+```
+
 ### NPM (instalasi global)
 
 ```bash
@@ -44,6 +62,7 @@ Lihat [DOCKER.md](./DOCKER.md) untuk penggunaan Docker, compose, dan konfigurasi
 - Menjalankan job FFmpeg serta melacak metrik runtime, status, log, dan tombstone.
 - Memulihkan stream yang terputus dengan aman setelah restart.
 - Menyediakan endpoint health, stats, capabilities, metadata link, dan rotasi token untuk integrasi eksternal.
+- Menarik analitik live YouTube (penonton bersamaan, views, likes, komentar) untuk stream yang memiliki URL Live YouTube.
 - Menyajikan aset dashboard statis dari hasil build package.
 
 ## Fitur Utama
@@ -57,7 +76,7 @@ Dashboard mencakup:
 - Halaman Log dengan update SSE langsung, filter stream/jenis/pencarian, pause/resume, export, dan clear.
 - Halaman Sources untuk menambah URL langsung atau sumber Google Drive, melihat detail media, preview, rename, membatalkan download, retry, menghapus, dan bulk delete.
 - Halaman Targets untuk membuat/mengedit target RTMP/RTMPS dan mengaktifkan/menonaktifkan tujuan.
-- Halaman Streams untuk lifecycle stream, log, export, edit waktu berhenti, dan penghapusan aman.
+- Halaman Streams untuk lifecycle stream, log, export, edit waktu berhenti, analitik YouTube, dan penghapusan aman.
 - Halaman Settings untuk timezone, batas penggunaan disk, kunci API Data YouTube opsional (write-only), ganti password dashboard, dan regenerate API token.
 - i18n EN/ID dengan parity dan test orphan key.
 
@@ -74,7 +93,7 @@ Sources mendukung:
 - Validasi codec dan bitrate dengan fallback `format.bit_rate`.
 - Penyimpanan cache lokal yang dihapus dari disk saat source dihapus.
 - Batas konkurensi download+probe untuk melindungi disk/CPU.
-- Dialog detail dengan durasi, resolusi, FPS, codec, bitrate, dan alasan invalid.
+- Dialog detail dengan durasi, resolusi, FPS, codec, bitrate, interval keyframe, dan alasan invalid.
 - Progress download, cancel, retry, rename, preview, dan bulk delete.
 
 Aturan validasi:
@@ -119,6 +138,17 @@ Matriks aksi stream:
 | `failed`   | View Log, Export Log, Start, Edit, Delete                |
 
 Edit tersedia di setiap status agar operator bisa menambahkan/mengubah URL Live YouTube untuk analitik tanpa membuat ulang stream. Saat `running` atau `stopping`, hanya field URL Live YouTube yang bisa diedit; title, source, target, dan jadwal dikunci. Video sumber selalu di-loop sampai stop atau auto-stop.
+
+### Analitik YouTube
+
+Setiap stream memiliki halaman analitik (`/streams/:id`) yang menarik data live dari YouTube Data API v3 untuk URL Live YouTube yang terpasang: penonton bersamaan, views, likes, komentar, status live/upcoming, channel, thumbnail, dan waktu mulai. Data auto-refresh selama stream berjalan live.
+
+Syarat:
+
+- Kunci YouTube Data API v3 yang disimpan di Settings (write-only; disimpan sebagai `youtubeApiKey` di `config.json`, tidak pernah dikembalikan oleh API).
+- URL Live YouTube (link watch, `youtu.be`, `/live/`, `/embed/`, atau `/shorts/`, atau video ID 11 karakter mentah) pada stream.
+
+Data diambil di sisi server melalui transport anti-SSRF yang sama dengan download source. Kunci API YouTube tetap berada di worker dan tidak pernah dikirim ke browser.
 
 ### Log dan Event
 
@@ -260,6 +290,7 @@ Route dashboard/private menggunakan Bearer token:
 - `/api/sources`
 - `/api/targets`
 - `/api/streams`
+- `GET /api/streams/:id/analytics` (analitik live YouTube; butuh `youtubeApiKey` + `youtubeLiveUrl` pada stream)
 - `/api/events`
 - `/api/events/signed-url`
 - `/api/sources/:id/preview-url`
@@ -303,7 +334,7 @@ URL signed dibuat oleh `POST /api/events/signed-url` dan `POST /api/sources/:id/
 
 GitHub Actions:
 
-- `ci.yml` menjalankan install, typecheck, lint, test, dan build pada pull request serta push ke main.
+- `lint.yml` menjalankan install (worker + dashboard), lint, typecheck, test, dan build pada pull request serta push ke main melalui action bersama `.github/actions/checks`.
 - `release.yml` publish ke NPM pada tag `v*`, sekaligus build/push image Docker multi-platform ke GHCR dan Docker Hub.
 
 Publish NPM memerlukan secret repository `NPM_TOKEN`.

@@ -18,7 +18,7 @@ This package is community-driven. Your contributions help:
 
 ### Prerequisites
 
-- [Bun](https://bun.sh) 1.3.0 or higher
+- [Bun](https://bun.sh) 1.4.0 or higher
 - Node.js 24 or higher
 - Git
 
@@ -26,16 +26,19 @@ This package is community-driven. Your contributions help:
 
 1. Fork the repository on GitHub
 2. Clone your fork locally:
+
    ```bash
    git clone https://github.com/kumixlabs/worker.git
    cd worker
    ```
 3. Install dependencies:
+
    ```bash
    bun install
    bun install --cwd frontend
    ```
 4. Create a new branch for your changes:
+
    ```bash
    git checkout -b feature/your-feature-name
    ```
@@ -51,7 +54,7 @@ bun run dev
 # Build the backend and dashboard
 bun run build
 
-# Type-check all workspaces
+# Type-check backend and dashboard
 bun run types:check
 
 # Lint (check)
@@ -123,7 +126,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 feat(ui): add component
 fix(ci): correct bun run command in workflow
 docs(readme): clarify release process
-refactor(workspace): simplify outputs in turbo.json
+refactor(db): reuse prepared statements for stats
 test(package): add basic type check script
 ```
 
@@ -153,7 +156,7 @@ test(package): add basic type check script
 **All changes must pass the following checks** before submitting:
 
 ```bash
-# Type-check all workspaces
+# Type-check backend and dashboard
 bun run types:check
 
 # Build to ensure no build errors
@@ -219,12 +222,7 @@ Make sure:
 
 ## Release Process
 
-Maintainers release a version by updating `package.json`, updating `CHANGELOG.md`, and creating a matching tag:
-
-```bash
-git tag vX.Y.Z
-git push origin vX.Y.Z
-```
+Maintainers release a version with `bun run bump` (bumps `package.json`, commits, creates and pushes the `vX.Y.Z` tag). Update `CHANGELOG.md` first.
 
 The release workflow requires the tag to match `package.json` exactly. It publishes the NPM package and builds multi-platform Docker images. Manual workflow dispatch is not enabled.
 

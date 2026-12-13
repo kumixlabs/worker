@@ -67,9 +67,9 @@ Container path: `/app/data/`
 ```yaml
 services:
   kumix-worker:
-   container_name: kumix-worker
-     image: kumix/worker:latest
-     restart: always
+    image: kumix/worker:latest
+    container_name: kumix-worker
+    restart: always
     ports:
       - "8080:8080"
     volumes:
@@ -80,8 +80,8 @@ services:
       NODE_ENV: production
 
 volumes:
-   kumix-worker-data:
-     name: kumix-worker-data
+  kumix-worker-data:
+    name: kumix-worker-data
 ```
 
 ```bash
