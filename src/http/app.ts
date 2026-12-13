@@ -6,11 +6,11 @@ import { Scalar } from "@scalar/hono-api-reference";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
-import { openAPIRouteHandler } from "hono-openapi";
 
 import { readPackageVersion } from "../lib/version";
 import { allowedCorsOrigins, readSettings } from "../runtime/config";
 import { fail, ok, publicApiRateLimit, tokenAuth } from "./middleware";
+import { openAPIRouteHandler } from "./openapi";
 import { registerAuthRoutes } from "./routes/auth";
 import { doc } from "./routes/common";
 import { registerCoreRoutes } from "./routes/core";

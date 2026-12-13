@@ -100,12 +100,12 @@ export function AppShell({
           <div className="flex min-h-11 items-center gap-3 overflow-hidden px-2">
             <Link to="/" className="flex items-center gap-2">
               <Logo />
-              <span className="font-semibold text-base text-mono group-data-[state=collapsed]/sidebar:hidden">
+              <span className="text-mono text-base font-semibold group-data-[state=collapsed]/sidebar:hidden">
                 Worker
               </span>
             </Link>
             <AnimatedSidebarTrigger
-              className="ms-auto text-muted-foreground hover:bg-muted md:hidden"
+              className="text-muted-foreground hover:bg-muted ms-auto md:hidden"
               aria-label={t("toggleSidebar")}
             >
               <X aria-hidden="true" className="size-4" />
@@ -169,16 +169,16 @@ export function AppShell({
         <AnimatedSidebarRail />
       </AnimatedSidebar>
 
-      <AnimatedSidebarInset className="min-h-0 bg-background">
-        <header className="flex h-16 shrink-0 items-center gap-3 border-border border-b px-4">
+      <AnimatedSidebarInset className="bg-background min-h-0">
+        <header className="border-border flex h-16 shrink-0 items-center gap-3 border-b px-4">
           <AnimatedSidebarTrigger
-            className="text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
             aria-label={t("toggleSidebar")}
           >
             <PanelLeft aria-hidden="true" className="size-4" />
           </AnimatedSidebarTrigger>
-          <div className="h-5 w-px bg-border" />
-          <p className="flex-1 truncate font-medium text-foreground text-sm">{activePage}</p>
+          <div className="bg-border h-5 w-px" />
+          <p className="text-foreground flex-1 truncate text-sm font-medium">{activePage}</p>
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <LocaleSwitcher />
             <Button size="icon" variant="outline">
@@ -195,13 +195,13 @@ export function AppShell({
           </div>
         </header>
 
-        <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto bg-background p-4 sm:p-6">
+        <div className="no-scrollbar bg-background flex min-h-0 flex-1 flex-col overflow-y-auto p-4 sm:p-6">
           <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h1 className="font-bold text-3xl tracking-tight">{title}</h1>
+                <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
                 {description ? (
-                  <p className="mt-1.5 max-w-2xl text-muted-foreground text-sm">{description}</p>
+                  <p className="text-muted-foreground mt-1.5 max-w-2xl text-sm">{description}</p>
                 ) : null}
               </div>
               {actions}

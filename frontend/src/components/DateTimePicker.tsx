@@ -192,7 +192,7 @@ export function DateTimePicker({
                 <ScrollArea className="h-full sm:border-s">
                   <div className="space-y-3">
                     <div className="flex h-5 shrink-0 items-center px-4">
-                      <p className="font-medium text-sm">{formatDateLabel(selected)}</p>
+                      <p className="text-sm font-medium">{formatDateLabel(selected)}</p>
                     </div>
                     <div className="grid grid-cols-2 gap-1 px-4" ref={slotContainerRef}>
                       {TIME_SLOTS.map((slot) => (

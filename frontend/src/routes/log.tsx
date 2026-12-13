@@ -358,7 +358,7 @@ export function LogPage() {
             <Frame key={label}>
               <FrameHeader>{label}</FrameHeader>
               <FramePanel className="flex items-center justify-between p-5">
-                <p className="font-bold text-3xl tracking-tight">{value}</p>
+                <p className="text-3xl font-bold tracking-tight">{value}</p>
                 <IconTile
                   aria-hidden="true"
                   className="border-primary/10 bg-primary/10 text-primary dark:border-primary/25 dark:bg-primary/15"
@@ -371,7 +371,7 @@ export function LogPage() {
           <Frame>
             <FrameHeader>{t("summary.connection")}</FrameHeader>
             <FramePanel className="flex items-center justify-between p-5">
-              <p className="font-bold text-3xl tracking-tight">
+              <p className="text-3xl font-bold tracking-tight">
                 {paused ? t("paused") : connected ? t("live") : t("reconnecting")}
               </p>
               <Badge variant={paused ? "warning" : connected ? "success" : "destructive"}>
@@ -396,7 +396,7 @@ export function LogPage() {
           <Frame stacked dense>
             <FrameHeader className="flex w-full flex-row flex-wrap items-center gap-2 p-3">
               <div className="relative min-w-55 flex-1">
-                <Search className="absolute inset-s-3 top-2.5 size-4 text-muted-foreground" />
+                <Search className="text-muted-foreground absolute inset-s-3 top-2.5 size-4" />
                 <Input
                   placeholder={common("search")}
                   value={search}

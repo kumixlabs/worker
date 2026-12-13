@@ -176,7 +176,7 @@ export function SettingsPage() {
                 </FrameTitle>
               </FrameHeader>
               <FramePanel className="space-y-2">
-                <span className="mb-2 block font-medium text-sm">{t("timezoneLabel")}</span>
+                <span className="mb-2 block text-sm font-medium">{t("timezoneLabel")}</span>
                 <Combobox
                   items={timezones}
                   value={timezone}
@@ -215,7 +215,7 @@ export function SettingsPage() {
                 </FrameTitle>
               </FrameHeader>
               <FramePanel className="space-y-2">
-                <span className="mb-2 block font-medium text-sm">{t("diskLimitLabel")}</span>
+                <span className="mb-2 block text-sm font-medium">{t("diskLimitLabel")}</span>
                 <NumberField
                   value={Number(diskLimit)}
                   min={50}
@@ -285,7 +285,7 @@ export function SettingsPage() {
               </FrameHeader>
               <FramePanel className="space-y-3">
                 <div className="space-y-2">
-                  <span className="block font-medium text-sm">{t("currentPassword")}</span>
+                  <span className="block text-sm font-medium">{t("currentPassword")}</span>
                   <Input
                     type="password"
                     autoComplete="current-password"
@@ -294,7 +294,7 @@ export function SettingsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <span className="block font-medium text-sm">{t("newPassword")}</span>
+                  <span className="block text-sm font-medium">{t("newPassword")}</span>
                   <Input
                     type="password"
                     autoComplete="new-password"
@@ -306,7 +306,7 @@ export function SettingsPage() {
                   ) : null}
                 </div>
                 <div className="space-y-2">
-                  <span className="block font-medium text-sm">{t("confirmPassword")}</span>
+                  <span className="block text-sm font-medium">{t("confirmPassword")}</span>
                   <Input
                     type="password"
                     autoComplete="new-password"
@@ -337,7 +337,7 @@ export function SettingsPage() {
               </FrameHeader>
               <FramePanel className="space-y-3">
                 <div className="space-y-2">
-                  <span className="block font-medium text-sm">{t("apiTokenValueLabel")}</span>
+                  <span className="block text-sm font-medium">{t("apiTokenValueLabel")}</span>
                   <InputGroup>
                     <InputGroupInput
                       readOnly

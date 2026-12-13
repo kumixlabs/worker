@@ -53,6 +53,12 @@ describe("Kumix Worker HTTP app", () => {
 
     expect(openapi.status).toBe(200);
     expect(schema.info.title).toBe("Kumix Worker API");
+    expect(schema.paths["/api/streams/{id}"].get).toMatchObject({
+      operationId: "getApiStreamsById",
+      tags: ["Streams"],
+      parameters: [{ name: "id", in: "path", required: true }],
+    });
+    expect(Object.keys(schema.paths["/api/sources/{id}/preview-url"])).toEqual(["post"]);
     expect(bootstrap.status).toBe(200);
     expect(bootstrapBody.data.hasToken).toBe(true);
   });

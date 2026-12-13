@@ -201,20 +201,20 @@ export function StreamAnalyticsPage() {
                   src={analytics.thumbnailUrl}
                   alt={analytics.title}
                   referrerPolicy="no-referrer"
-                  className="h-28 w-50 rounded-lg border border-border object-cover"
+                  className="border-border h-28 w-50 rounded-lg border object-cover"
                 />
               ) : null}
               <div className="space-y-1 text-sm">
                 <p className="font-medium">{analytics?.title ?? t("loadingAnalytics")}</p>
                 <p className="text-muted-foreground">{analytics?.channelTitle}</p>
                 {analytics?.actualStartTime ? (
-                  <p className="flex items-center gap-1 text-muted-foreground text-xs">
+                  <p className="text-muted-foreground flex items-center gap-1 text-xs">
                     <Calendar className="size-3" />
                     {dateTimeFormatter.format(new Date(analytics.actualStartTime))}
                   </p>
                 ) : null}
                 {analytics?.scheduledStartTime && !analytics?.actualStartTime ? (
-                  <p className="flex items-center gap-1 text-amber-500 text-xs">
+                  <p className="flex items-center gap-1 text-xs text-amber-500">
                     <Calendar className="size-3" />
                     {t("scheduledFor")}:{" "}
                     {dateTimeFormatter.format(new Date(analytics.scheduledStartTime))}
@@ -231,7 +231,7 @@ export function StreamAnalyticsPage() {
               <Frame key={key}>
                 <FrameHeader>{label}</FrameHeader>
                 <FramePanel className="flex items-center justify-between p-5">
-                  <p className="font-bold text-2xl tracking-tight">{value}</p>
+                  <p className="text-2xl font-bold tracking-tight">{value}</p>
                   <Icon className={`h-6 w-6 ${tone}`} />
                 </FramePanel>
               </Frame>

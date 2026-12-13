@@ -163,7 +163,7 @@ export function Dashboard() {
                   <FrameTitle>{label}</FrameTitle>
                 </FrameHeader>
                 <FramePanel className="flex items-center justify-between p-5">
-                  <p className="font-bold text-3xl tracking-tight">{value}</p>
+                  <p className="text-3xl font-bold tracking-tight">{value}</p>
                   <Icon className={`size-6 ${tone}`} />
                 </FramePanel>
               </Frame>
@@ -192,12 +192,12 @@ export function Dashboard() {
             <Frame key={key}>
               <FrameHeader>
                 <FrameTitle className="flex items-center gap-2">
-                  <HardDriveUpload className="size-4 text-muted-foreground" />
+                  <HardDriveUpload className="text-muted-foreground size-4" />
                   {label}
                 </FrameTitle>
               </FrameHeader>
               <FramePanel className="p-5">
-                <p className="font-bold text-2xl tracking-tight">{formatBytes(value ?? 0)}</p>
+                <p className="text-2xl font-bold tracking-tight">{formatBytes(value ?? 0)}</p>
               </FramePanel>
             </Frame>
           ))}
@@ -207,26 +207,26 @@ export function Dashboard() {
           <Frame>
             <FrameHeader>
               <FrameTitle className="flex items-center gap-2">
-                <Radio className="size-4 text-destructive" />
+                <Radio className="text-destructive size-4" />
                 {t("liveTitle")}
               </FrameTitle>
             </FrameHeader>
             <FramePanel className="space-y-3">
               {liveStreams.length === 0 ? (
-                <p className="py-6 text-center text-muted-foreground text-sm">{t("liveEmpty")}</p>
+                <p className="text-muted-foreground py-6 text-center text-sm">{t("liveEmpty")}</p>
               ) : (
                 liveStreams.map((stream) => (
                   <div
                     key={stream.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3"
+                    className="border-border flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
                   >
                     <div className="min-w-0">
                       <p className="truncate font-medium">{stream.title}</p>
-                      <p className="truncate text-muted-foreground text-xs">
+                      <p className="text-muted-foreground truncate text-xs">
                         {stream.source?.name ?? "-"} → {stream.target?.label ?? "-"}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 text-muted-foreground text-xs">
+                    <div className="text-muted-foreground flex items-center gap-2 text-xs">
                       <Badge variant="primary-light">
                         {t("fps", { value: stream.lastMetrics?.fps ?? 0 })}
                       </Badge>
@@ -256,13 +256,13 @@ export function Dashboard() {
             <Frame>
               <FrameHeader>
                 <FrameTitle className="flex items-center gap-2">
-                  <AlertTriangle className="size-4 text-warning" />
+                  <AlertTriangle className="text-warning size-4" />
                   {t("attentionTitle")}
                 </FrameTitle>
               </FrameHeader>
               <FramePanel className="space-y-2">
                 {attentionCount === 0 ? (
-                  <p className="py-2 text-muted-foreground text-sm">{t("attentionEmpty")}</p>
+                  <p className="text-muted-foreground py-2 text-sm">{t("attentionEmpty")}</p>
                 ) : (
                   <>
                     {failedStreams.map((stream) => (
@@ -291,13 +291,13 @@ export function Dashboard() {
             <Frame>
               <FrameHeader>
                 <FrameTitle className="flex items-center gap-2">
-                  <Clock className="size-4 text-info" />
+                  <Clock className="text-info size-4" />
                   {t("nextTitle")}
                 </FrameTitle>
               </FrameHeader>
               <FramePanel className="space-y-2">
                 {scheduledStreams.length === 0 ? (
-                  <p className="py-2 text-muted-foreground text-sm">{t("nextEmpty")}</p>
+                  <p className="text-muted-foreground py-2 text-sm">{t("nextEmpty")}</p>
                 ) : (
                   scheduledStreams.map((stream) => (
                     <div key={stream.id} className="text-sm">
@@ -322,18 +322,18 @@ export function Dashboard() {
             </FrameHeader>
             <FramePanel className="space-y-4">
               {recentEvents.length === 0 ? (
-                <p className="py-2 text-muted-foreground text-sm">{t("activityEmpty")}</p>
+                <p className="text-muted-foreground py-2 text-sm">{t("activityEmpty")}</p>
               ) : (
                 recentEvents.map((event) => (
                   <div
                     key={event.id}
-                    className="flex items-center gap-3 border-border border-b text-sm last:border-0"
+                    className="border-border flex items-center gap-3 border-b text-sm last:border-0"
                   >
-                    <span className="shrink-0 text-muted-foreground text-xs">
+                    <span className="text-muted-foreground shrink-0 text-xs">
                       {timeFormatter.format(new Date(event.createdAt))}
                     </span>
                     <EventKindBadge kind={event.kind} className="shrink-0" />
-                    <span className="truncate text-muted-foreground">{event.message}</span>
+                    <span className="text-muted-foreground truncate">{event.message}</span>
                   </div>
                 ))
               )}

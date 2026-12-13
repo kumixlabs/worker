@@ -180,7 +180,7 @@ export function TargetsPage() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
               <DropdownMenuItem className="gap-2" onClick={() => openEdit(row.original)}>
-                <Pencil className="size-4 text-muted-foreground" />
+                <Pencil className="text-muted-foreground size-4" />
                 {t("edit")}
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -188,12 +188,12 @@ export function TargetsPage() {
                 disabled={toggleTarget.isPending}
                 onClick={() => toggleTarget.mutate(row.original)}
               >
-                <Power className="size-4 text-muted-foreground" />
+                <Power className="text-muted-foreground size-4" />
                 {row.original.active ? t("disable") : t("enable")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem className="gap-2" onClick={() => setDeleteId(row.original.id)}>
-                <Trash2 className="size-4 text-destructive" />
+                <Trash2 className="text-destructive size-4" />
                 <span className="text-destructive">{t("delete")}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>

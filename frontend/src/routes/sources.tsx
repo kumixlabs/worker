@@ -72,12 +72,12 @@ function DownloadProgress({ progress }: { progress?: SourceDownloadProgress | nu
   const percent = total ? Math.min(100, Math.round((downloaded / total) * 100)) : null;
   return (
     <div className="space-y-1">
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+      <div className="bg-muted h-1.5 w-full overflow-hidden rounded-full">
         {percent === null ? (
-          <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
+          <div className="bg-primary h-full w-1/3 animate-pulse rounded-full" />
         ) : (
           <div
-            className="h-full rounded-full bg-primary transition-all"
+            className="bg-primary h-full rounded-full transition-all"
             style={{ width: `${percent}%` }}
           />
         )}
@@ -249,7 +249,7 @@ export function SourcesPage() {
             <div className="space-y-1">
               <StatusBadge status={source.status} />
               {source.status === "invalid" && source.invalidReason ? (
-                <p className="flex items-start gap-1 text-destructive text-xs">
+                <p className="text-destructive flex items-start gap-1 text-xs">
                   <CircleAlert className="mt-0.5 h-3 w-3 shrink-0" />
                   {source.invalidReason}
                 </p>
@@ -289,18 +289,18 @@ export function SourcesPage() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
               <DropdownMenuItem className="gap-2" onClick={() => setInfoSource(row.original)}>
-                <Info className="size-4 text-muted-foreground" />
+                <Info className="text-muted-foreground size-4" />
                 {t("info.action")}
               </DropdownMenuItem>
               {row.original.status === "ready" ? (
                 <DropdownMenuItem className="gap-2" onClick={() => void openPreview(row.original)}>
-                  <Play className="size-4 text-muted-foreground" />
+                  <Play className="text-muted-foreground size-4" />
                   {t("preview.action")}
                 </DropdownMenuItem>
               ) : null}
               {row.original.status === "downloading" ? (
                 <DropdownMenuItem className="gap-2" onClick={() => setCancelId(row.original.id)}>
-                  <X className="size-4 text-destructive" />
+                  <X className="text-destructive size-4" />
                   <span className="text-destructive">{t("cancelAction")}</span>
                 </DropdownMenuItem>
               ) : null}
@@ -309,7 +309,7 @@ export function SourcesPage() {
                   className="gap-2"
                   onClick={() => retrySource.mutate(row.original.id)}
                 >
-                  <RotateCcw className="size-4 text-muted-foreground" />
+                  <RotateCcw className="text-muted-foreground size-4" />
                   {t("retryAction")}
                 </DropdownMenuItem>
               ) : null}
@@ -320,12 +320,12 @@ export function SourcesPage() {
                   setEditName(row.original.name);
                 }}
               >
-                <Pencil className="size-4 text-muted-foreground" />
+                <Pencil className="text-muted-foreground size-4" />
                 {t("editAction")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem className="gap-2" onClick={() => setDeleteId(row.original.id)}>
-                <Trash2 className="size-4 text-destructive" />
+                <Trash2 className="text-destructive size-4" />
                 <span className="text-destructive">{common("delete")}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -402,7 +402,7 @@ export function SourcesPage() {
           {infoSource ? (
             <div className="space-y-4">
               {infoSource.invalidReason ? (
-                <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-destructive text-sm">
+                <div className="border-destructive/30 bg-destructive/5 text-destructive flex items-start gap-2 rounded-lg border p-3 text-sm">
                   <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
                   {infoSource.invalidReason}
                 </div>
@@ -459,7 +459,7 @@ export function SourcesPage() {
                 {infoSource.sha256 ? (
                   <InfoRow
                     label={t("info.sha256")}
-                    value={<span className="break-all font-mono text-xs">{infoSource.sha256}</span>}
+                    value={<span className="font-mono text-xs break-all">{infoSource.sha256}</span>}
                   />
                 ) : null}
               </div>
@@ -492,7 +492,7 @@ export function SourcesPage() {
                 {t("preview.unsupported")}
               </video>
             ) : (
-              <div className="flex aspect-video w-full items-center justify-center text-muted-foreground text-sm">
+              <div className="text-muted-foreground flex aspect-video w-full items-center justify-center text-sm">
                 {common("loading")}
               </div>
             )}
@@ -545,11 +545,11 @@ export function SourcesPage() {
           <div className="space-y-4">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="font-bold text-3xl tracking-tight">{usedGb} GB</p>
-                <p className="mt-1 text-muted-foreground text-sm">{t("cacheUsed")}</p>
+                <p className="text-3xl font-bold tracking-tight">{usedGb} GB</p>
+                <p className="text-muted-foreground mt-1 text-sm">{t("cacheUsed")}</p>
               </div>
               <div className="text-right">
-                <p className="font-semibold text-2xl tracking-tight">{readyCount}</p>
+                <p className="text-2xl font-semibold tracking-tight">{readyCount}</p>
                 <p className="text-muted-foreground text-xs">{t("readySources")}</p>
               </div>
             </div>
@@ -558,11 +558,11 @@ export function SourcesPage() {
         <FrameFooter className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground">{t("diskUsage")}</span>
-            <span className={nearLimit ? "font-medium text-destructive" : "font-medium"}>
+            <span className={nearLimit ? "text-destructive font-medium" : "font-medium"}>
               {diskUsedPercent}% / {diskLimit}%
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-muted">
+          <div className="bg-muted h-2 overflow-hidden rounded-full">
             <div
               className={`h-full rounded-full transition-all ${nearLimit ? "bg-destructive" : "bg-primary"}`}
               style={{ width: `${Math.min(diskUsedPercent, 100)}%` }}

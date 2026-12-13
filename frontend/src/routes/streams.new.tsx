@@ -387,7 +387,7 @@ export function NewStreamPage() {
             {recurrence !== "none" ? (
               <div className="grid gap-1.5 text-sm">
                 <span className="font-medium">{t("recurrenceTime")}</span>
-                <div className="flex items-stretch gap-1 rounded-3xl border border-border bg-background p-2">
+                <div className="border-border bg-background flex items-stretch gap-1 rounded-3xl border p-2">
                   <WheelPicker
                     options={HOUR_WHEEL_OPTIONS}
                     value={recurrenceTime.slice(0, 2)}

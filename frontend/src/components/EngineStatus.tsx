@@ -37,7 +37,7 @@ export function EngineStatus() {
         render={
           <Badge
             variant={isError ? "outline" : ready ? "outline" : "destructive"}
-            className="gap-1 rounded-full px-2 py-0.5 font-normal text-xs"
+            className="gap-1 rounded-full px-2 py-0.5 text-xs font-normal"
           />
         }
       >

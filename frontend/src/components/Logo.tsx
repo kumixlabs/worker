@@ -9,7 +9,7 @@ export function Logo({ className }: { className?: string }) {
       height="512.000000pt"
       viewBox="0 0 512.000000 512.000000"
       preserveAspectRatio="xMidYMid meet"
-      className={cn("size-8 text-primary", className)}
+      className={cn("text-primary size-8", className)}
     >
       <g
         transform="translate(0.000000,512.000000) scale(0.100000,-0.100000)"

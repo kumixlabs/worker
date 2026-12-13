@@ -292,7 +292,7 @@ export function StreamsPage() {
                   disabled={stopStream.isPending}
                   onClick={() => setStopId(row.original.id)}
                 >
-                  <Square className="size-4 text-muted-foreground" />
+                  <Square className="text-muted-foreground size-4" />
                   {t("stop")}
                 </DropdownMenuItem>
               ) : row.original.status === "failed" ? (
@@ -301,19 +301,19 @@ export function StreamsPage() {
                   disabled={startStream.isPending}
                   onClick={() => startStream.mutate(row.original.id)}
                 >
-                  <Play className="size-4 text-muted-foreground" />
+                  <Play className="text-muted-foreground size-4" />
                   {t("start")}
                 </DropdownMenuItem>
               ) : null}
               <DropdownMenuItem className="gap-2" onClick={() => openEdit(row.original)}>
-                <Pencil className="size-4 text-muted-foreground" />
+                <Pencil className="text-muted-foreground size-4" />
                 {t("edit")}
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="gap-2"
                 render={<Link to={`/log?q=${encodeURIComponent(row.original.id)}`} />}
               >
-                <Eye className="size-4 text-muted-foreground" />
+                <Eye className="text-muted-foreground size-4" />
                 {t("viewLog")}
               </DropdownMenuItem>
               {row.original.youtubeLiveUrl ? (
@@ -321,7 +321,7 @@ export function StreamsPage() {
                   className="gap-2"
                   render={<Link to={`/streams/${encodeURIComponent(row.original.id)}`} />}
                 >
-                  <BarChart3 className="size-4 text-muted-foreground" />
+                  <BarChart3 className="text-muted-foreground size-4" />
                   {t("analytics")}
                 </DropdownMenuItem>
               ) : null}
@@ -329,14 +329,14 @@ export function StreamsPage() {
                 className="gap-2"
                 onClick={() => void exportStreamLog(row.original.id)}
               >
-                <Download className="size-4 text-muted-foreground" />
+                <Download className="text-muted-foreground size-4" />
                 {t("exportLog")}
               </DropdownMenuItem>
               {row.original.status !== "running" && row.original.status !== "stopping" ? (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem className="gap-2" onClick={() => setDeleteId(row.original.id)}>
-                    <Trash2 className="size-4 text-destructive" />
+                    <Trash2 className="text-destructive size-4" />
                     <span className="text-destructive">{t("delete")}</span>
                   </DropdownMenuItem>
                 </>

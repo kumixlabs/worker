@@ -30,14 +30,14 @@ function ProgressBar({ value }: { value: number }) {
   const clamped = Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0));
   return (
     <div
-      className="h-2 overflow-hidden rounded-full bg-muted"
+      className="bg-muted h-2 overflow-hidden rounded-full"
       role="progressbar"
       aria-valuenow={clamped}
       aria-valuemin={0}
       aria-valuemax={100}
     >
       <div
-        className="h-full rounded-full bg-primary transition-all"
+        className="bg-primary h-full rounded-full transition-all"
         style={{ width: `${clamped}%` }}
       />
     </div>
@@ -131,7 +131,7 @@ export function MonitoringPage() {
               <FrameHeader>{label}</FrameHeader>
               <FramePanel className="space-y-4 p-5">
                 <div className="flex items-start justify-between gap-4">
-                  <p className="font-bold text-3xl tracking-tight">{value}</p>
+                  <p className="text-3xl font-bold tracking-tight">{value}</p>
                   <IconTile
                     aria-hidden="true"
                     className="border-primary/10 bg-primary/10 text-primary dark:border-primary/25 dark:bg-primary/15"
@@ -141,7 +141,7 @@ export function MonitoringPage() {
                 </div>
               </FramePanel>
               <FrameFooter className="space-y-2">
-                <div className="flex items-center justify-between gap-2 text-muted-foreground text-xs">
+                <div className="text-muted-foreground flex items-center justify-between gap-2 text-xs">
                   <span>{detail}</span>
                   {typeof progress === "number" ? <span>{progress}%</span> : null}
                 </div>
@@ -155,7 +155,7 @@ export function MonitoringPage() {
           <Frame>
             <FrameHeader>
               <FrameTitle className="flex items-center gap-2">
-                <HardDrive className="size-4 text-primary" />
+                <HardDrive className="text-primary size-4" />
                 {t("disk")}
               </FrameTitle>
             </FrameHeader>
@@ -179,7 +179,7 @@ export function MonitoringPage() {
           <Frame>
             <FrameHeader>
               <FrameTitle className="flex items-center gap-2">
-                <Server className="size-4 text-success" />
+                <Server className="text-success size-4" />
                 {t("server")}
               </FrameTitle>
             </FrameHeader>
@@ -193,7 +193,7 @@ export function MonitoringPage() {
           <Frame>
             <FrameHeader>
               <FrameTitle className="flex items-center gap-2">
-                <Timer className="size-4 text-info" />
+                <Timer className="text-info size-4" />
                 {t("runtime")}
               </FrameTitle>
             </FrameHeader>
@@ -236,7 +236,7 @@ export function MonitoringPage() {
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-2">
+    <div className="border-border flex items-center justify-between gap-4 rounded-lg border px-3 py-2">
       <span className="text-muted-foreground">{label}</span>
       <span className="font-medium">{value}</span>
     </div>

@@ -59,7 +59,7 @@ function SortableHeader<T extends RowData>({
   const sorted = column.getIsSorted();
   if (!column.getCanSort()) {
     return (
-      <span className="inline-flex h-full items-center font-normal text-[0.8125rem] text-secondary-foreground/80">
+      <span className="text-secondary-foreground/80 inline-flex h-full items-center text-[0.8125rem] font-normal">
         {title}
       </span>
     );
@@ -69,7 +69,7 @@ function SortableHeader<T extends RowData>({
       <Button
         type="button"
         variant="ghost"
-        className="h-6 rounded-lg px-2 font-normal text-secondary-foreground/80 hover:bg-secondary hover:text-foreground"
+        className="text-secondary-foreground/80 hover:bg-secondary hover:text-foreground h-6 rounded-lg px-2 font-normal"
         onClick={() => {
           if (sorted === "asc") column.toggleSorting(true);
           else if (sorted === "desc") column.clearSorting();
@@ -190,7 +190,7 @@ export function DataTable<T extends { id: string }>({
     >
       <Frame stacked dense>
         <FrameHeader className="flex w-full flex-row flex-wrap items-center justify-between gap-3">
-          <InputGroup className="w-48 bg-background">
+          <InputGroup className="bg-background w-48">
             <InputGroupAddon align="inline-start">
               <Search className="size-4" />
             </InputGroupAddon>

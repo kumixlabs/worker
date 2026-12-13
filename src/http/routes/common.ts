@@ -1,9 +1,9 @@
 /** OpenAPI metadata helpers shared by HTTP route modules. */
 
-import { describeRoute } from "hono-openapi";
+import { describeRoute } from "../openapi";
 
 /**
- * Returns a hono-openapi route descriptor with standard worker API response codes.
+ * Returns an OpenAPI route descriptor with standard worker API response codes.
  *
  * @param tag - OpenAPI tag grouping (e.g. "Sources").
  * @param summary - Short operation summary.

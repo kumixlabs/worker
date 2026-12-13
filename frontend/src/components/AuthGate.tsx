@@ -159,7 +159,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   if (token && mustChangePassword) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="bg-background flex min-h-screen items-center justify-center px-4">
         <form
           className="w-full max-w-sm space-y-4"
           onSubmit={(event) => {
@@ -170,8 +170,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
           <Frame>
             <FramePanel className="space-y-5">
               <div className="text-center">
-                <h1 className="font-bold text-2xl tracking-tight">{t("changeDefaultTitle")}</h1>
-                <p className="mt-2 text-muted-foreground text-sm">
+                <h1 className="text-2xl font-bold tracking-tight">{t("changeDefaultTitle")}</h1>
+                <p className="text-muted-foreground mt-2 text-sm">
                   {t("changeDefaultDescription")}
                 </p>
               </div>
@@ -221,7 +221,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="bg-background flex min-h-screen items-center justify-center px-4">
       <form
         className="w-full max-w-sm space-y-4"
         onSubmit={(event) => {
@@ -232,8 +232,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
         <Frame>
           <FramePanel className="space-y-5">
             <div className="text-center">
-              <h1 className="font-bold text-2xl tracking-tight">{t("loginTitle")}</h1>
-              <p className="mt-2 text-muted-foreground text-sm">{t("loginDescription")}</p>
+              <h1 className="text-2xl font-bold tracking-tight">{t("loginTitle")}</h1>
+              <p className="text-muted-foreground mt-2 text-sm">{t("loginDescription")}</p>
             </div>
             {error ? (
               <Alert variant="destructive">
