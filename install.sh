@@ -2,33 +2,29 @@
 #
 # Kumix Worker — one-shot VPS installer (Ubuntu/Debian, root required).
 #
-# Usage:
 #   curl -fsSL https://raw.githubusercontent.com/kumixlabs/worker/main/install.sh | sudo bash
 #
-# Options:
-#   --port <port>        HTTP port (default: 8080)
-#   --host <host>        Bind host (default: 0.0.0.0)
-#   --timezone <tz>      IANA timezone (default: Asia/Jakarta)
-#   --data-dir <path>    Data directory (default: /opt/kumix-worker)
-#   --version <ver>      Pin a specific npm version (default: latest)
-#   --no-service         Skip systemd service setup
-#   --uninstall          Remove Kumix Worker + all data
-#   -h, --help           Show this help
+# Run with --help for options.
 #
 
 set -euo pipefail
 
-# ── Must be root ─────────────────────────────────────────────────────────────
+usage() {
+  cat <<'EOF'
+Usage:
+  curl -fsSL https://raw.githubusercontent.com/kumixlabs/worker/main/install.sh | sudo bash
 
-if [[ $EUID -ne 0 ]]; then
-  echo "[ERROR] This installer requires root. Run with sudo:" >&2
-  echo "" >&2
-  echo "  curl -fsSL https://raw.githubusercontent.com/kumixlabs/worker/main/install.sh | sudo bash" >&2
-  echo "" >&2
-  echo "Or:" >&2
-  echo "  sudo bash install.sh" >&2
-  exit 1
-fi
+Options:
+  --port <port>        HTTP port (default: 8080)
+  --host <host>        Bind host (default: 0.0.0.0)
+  --timezone <tz>      IANA timezone (default: Asia/Jakarta)
+  --data-dir <path>    Data directory (default: /opt/kumix-worker)
+  --version <ver>      Pin a specific npm version (default: latest)
+  --no-service         Skip systemd service setup
+  --uninstall          Remove Kumix Worker + all data
+  -h, --help           Show this help
+EOF
+}
 
 # ── Colors ───────────────────────────────────────────────────────────────────
 
@@ -66,11 +62,23 @@ while [[ $# -gt 0 ]]; do
     --no-service) SETUP_SERVICE="no"; shift ;;
     --uninstall)  ACTION="uninstall"; shift ;;
     -h|--help)
-      sed -n '2,20p' "$0" 2>/dev/null || head -20 "$0"
+      usage
       exit 0 ;;
     *) error "Unknown option: $1"; exit 1 ;;
   esac
 done
+
+# ── Must be root ─────────────────────────────────────────────────────────────
+
+if [[ $EUID -ne 0 ]]; then
+  error "This installer requires root. Run with sudo:"
+  echo "" >&2
+  echo "  curl -fsSL https://raw.githubusercontent.com/kumixlabs/worker/main/install.sh | sudo bash" >&2
+  echo "" >&2
+  echo "Or:" >&2
+  echo "  sudo bash install.sh" >&2
+  exit 1
+fi
 
 command_exists() { command -v "$1" &>/dev/null; }
 
@@ -263,7 +271,7 @@ do_uninstall() {
   echo "  - npm package @kumix/worker"
   echo "  - all data in: $KUMIX_DATA_DIR"
   echo ""
-  read -rp "Type 'yes' to confirm: " confirm
+  read -rp "Type 'yes' to confirm: " confirm < /dev/tty || { error "No terminal available for confirmation."; exit 1; }
   [[ "$confirm" == "yes" ]] || { echo "Cancelled."; exit 0; }
 
   info "Stopping service..."
