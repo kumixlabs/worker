@@ -130,7 +130,7 @@ describe("computeNextSchedule recurrence rules", () => {
   });
 
   it("keeps same-day monthly recurrence when day matches and time is still ahead", () => {
-    const now = new Date("2026-01-15T23:30:00.000Z");
+    const now = new Date("2026-01-14T23:30:00.000Z");
 
     expect(
       computeNextSchedule(
@@ -141,7 +141,7 @@ describe("computeNextSchedule recurrence rules", () => {
         }),
         now,
       ),
-    ).toBe("2026-01-16T00:00:00.000Z");
+    ).toBe("2026-01-15T00:00:00.000Z");
   });
 
   it("returns null for non-recurring streams", () => {

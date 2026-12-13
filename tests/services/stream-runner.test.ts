@@ -74,6 +74,8 @@ describe("FFmpeg runner helpers", () => {
       "copy",
       "-flvflags",
       "no_duration_filesize",
+      "-rw_timeout",
+      "15000000",
       "-f",
       "flv",
       "rtmp://a.rtmp.youtube.com/live2/secret-key",

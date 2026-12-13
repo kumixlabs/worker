@@ -240,6 +240,11 @@ export function recoverInterruptedStreams(skipStreamIds: string[] = []): StreamR
   const reconcile = (streamId: string, pid: number | null = null, writtenAt?: string) => {
     if (reconciled.has(streamId)) return;
     reconciled.add(streamId);
+    // An orphaned FFmpeg must die even when the stream is about to be auto-resumed,
+    // otherwise two processes would push the same stream key.
+    const pidReusable = isBeforeLastBoot(writtenAt);
+    const orphanAlive = !pidReusable && isPidAlive(pid);
+    if (orphanAlive) terminateOrphanPid(pid);
     if (skip.has(streamId)) {
       removeTombstone(streamId);
       // stopping → pending is illegal; park via stopped first so auto-resume can start.
@@ -257,9 +262,6 @@ export function recoverInterruptedStreams(skipStreamIds: string[] = []): StreamR
       }
       return;
     }
-    const pidReusable = isBeforeLastBoot(writtenAt);
-    const orphanAlive = !pidReusable && isPidAlive(pid);
-    if (orphanAlive) terminateOrphanPid(pid);
     const message = orphanAlive
       ? "Kumix Worker recovered and terminated an orphaned FFmpeg process"
       : "Kumix Worker restarted before stream stopped cleanly";
@@ -287,7 +289,8 @@ export function recoverInterruptedStreams(skipStreamIds: string[] = []): StreamR
   for (const stream of listStreams().filter(
     (item) => item.status === "running" || item.status === "stopping",
   )) {
-    reconcile(stream.id);
+    // No tombstone: only trust the DB pid when startedAt proves it is from this boot.
+    reconcile(stream.id, stream.startedAt ? stream.pid : null, stream.startedAt ?? undefined);
   }
 
   return recovered;

@@ -3,6 +3,7 @@
 import type { Hono } from "hono";
 import { z } from "zod";
 
+import { listStreams } from "../../db/streams";
 import {
   createTarget,
   deleteTarget,
@@ -83,7 +84,18 @@ export function registerTargetRoutes(app: Hono) {
       if (!parsed.success) {
         return fail("BAD_REQUEST", parsed.error.issues[0]?.message ?? "Invalid target");
       }
-      const updated = patchTarget(c.req.param("id"), parsed.data);
+      const id = c.req.param("id");
+      // Disabling a live target would make every reconnect fail; stop its streams first.
+      if (
+        parsed.data.active === false &&
+        listStreams().some(
+          (stream) =>
+            stream.targetId === id && (stream.status === "running" || stream.status === "stopping"),
+        )
+      ) {
+        return fail("CONFLICT", "Target is used by a running stream", 409);
+      }
+      const updated = patchTarget(id, parsed.data);
       if (!updated) return fail("NOT_FOUND", "Target not found", 404);
       return c.json(ok(safeTarget(updated)));
     },

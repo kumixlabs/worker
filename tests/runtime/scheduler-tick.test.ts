@@ -113,13 +113,44 @@ describe.skipIf(!hasSqlite())("tickScheduler end-to-end", () => {
       title: "Running",
       autoStopAt: "2026-01-01T11:00:00.000Z",
     });
-    setStreamStatus(stream.id, "running", { pid: 999_999 });
+    setStreamStatus(stream.id, "running", {
+      pid: 999_999,
+      startedAt: "2026-01-01T10:00:00.000Z",
+    });
 
     const now = new Date("2026-01-01T12:00:00.000Z");
     const result = await tickScheduler(now);
 
     expect(result.stopped).toHaveLength(1);
-    // stopStream on a running stream with no tracked process marks it stopped.
     expect(getStream(stream.id)?.status).toBe("stopped");
+  });
+
+  it("reschedules a manually stopped recurring stream instead of restarting it", async () => {
+    const source = createSource({ kind: "url", name: "Source", url: "https://example.com/video.mp4" });
+    const target = createTarget({
+      active: true,
+      ingestUrl: "rtmp://a.rtmp.youtube.com/live2",
+      label: "YouTube",
+      streamKey: "secret",
+    });
+    const stream = createStream({
+      loop: true,
+      recurrence: "daily",
+      sourceId: source.id,
+      targetId: target.id,
+      title: "Daily",
+      scheduledFor: "2026-01-01T10:00:00.000Z",
+      autoStopAt: "2026-01-01T12:00:00.000Z",
+    });
+    setStreamStatus(stream.id, "running");
+    setStreamStatus(stream.id, "stopped", { stoppedAt: "2026-01-01T11:30:00.000Z" });
+
+    const result = await tickScheduler(new Date("2026-01-01T11:30:30.000Z"));
+
+    expect(result).toEqual({ started: [], stopped: [] });
+    const after = getStream(stream.id)!;
+    expect(after.status).toBe("stopped");
+    expect(after.scheduledFor).toBe("2026-01-02T10:00:00.000Z");
+    expect(after.autoStopAt).toBe("2026-01-02T12:00:00.000Z");
   });
 });

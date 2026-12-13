@@ -74,6 +74,26 @@ describe("scheduler", () => {
             scheduledFor: "2026-01-01T11:59:00.000Z",
             status: "failed",
           }),
+          stream({
+            id: "str_manual_stop",
+            recurrence: "daily",
+            scheduledFor: "2026-01-01T10:00:00.000Z",
+            status: "stopped",
+            stoppedAt: "2026-01-01T11:30:00.000Z",
+          }),
+          stream({
+            autoStopAt: "2026-01-01T11:00:00.000Z",
+            id: "str_missed_window",
+            scheduledFor: "2026-01-01T09:00:00.000Z",
+            status: "pending",
+          }),
+          stream({
+            autoStopAt: "2026-01-01T11:00:00.000Z",
+            id: "str_restarted_after_window",
+            scheduledFor: "2026-01-01T09:00:00.000Z",
+            startedAt: "2026-01-01T11:30:00.000Z",
+            status: "running",
+          }),
         ],
         now,
       ),
@@ -82,6 +102,7 @@ describe("scheduler", () => {
       { streamId: "str_stop", type: "stop" },
       { streamId: "str_recur", type: "start" },
       { streamId: "str_failed_recur", type: "start" },
+      { streamId: "str_manual_stop", type: "reschedule" },
     ]);
   });
 
@@ -93,13 +114,13 @@ describe("scheduler", () => {
         stream({ recurrence: "daily", scheduledFor: "2026-01-01T11:00:00.000Z" }),
         now,
       ),
-    ).toBe("2026-01-02T12:00:00.000Z");
+    ).toBe("2026-01-02T11:00:00.000Z");
     expect(
       computeNextSchedule(
         stream({ recurrence: "weekly", scheduledFor: "2026-01-01T11:00:00.000Z" }),
         now,
       ),
-    ).toBe("2026-01-08T12:00:00.000Z");
+    ).toBe("2026-01-08T11:00:00.000Z");
     expect(computeNextSchedule(stream({ recurrence: "none" }), now)).toBeNull();
   });
 

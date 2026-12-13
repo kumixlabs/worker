@@ -421,6 +421,46 @@ describe.skipIf(!hasSqlite())("API CRUD integration", () => {
     expect(getStream(streamBody.data.id)?.status).toBe("running");
   });
 
+  it("refuses to deactivate a target used by a running stream", async () => {
+    const targetResponse = await app.request("/api/targets", {
+      body: JSON.stringify({ label: "YouTube", streamKey: "secret" }),
+      headers,
+      method: "POST",
+    });
+    const targetBody = await targetResponse.json();
+    const sourceResponse = await app.request("/api/sources", {
+      body: JSON.stringify({ kind: "url", name: "Source", url: "https://example.com/video.mp4" }),
+      headers,
+      method: "POST",
+    });
+    const sourceBody = await sourceResponse.json();
+    markSourceReady(sourceBody.data.id);
+    const streamResponse = await app.request("/api/streams", {
+      body: JSON.stringify({ sourceId: sourceBody.data.id, targetId: targetBody.data.id, title: "Live" }),
+      headers,
+      method: "POST",
+    });
+    const streamBody = await streamResponse.json();
+    setStreamStatus(streamBody.data.id, "running", { pid: 999_999 });
+
+    const blockedResponse = await app.request(`/api/targets/${targetBody.data.id}`, {
+      body: JSON.stringify({ active: false }),
+      headers,
+      method: "PATCH",
+    });
+    expect(blockedResponse.status).toBe(409);
+    expect(getTarget(targetBody.data.id)?.active).toBe(true);
+
+    setStreamStatus(streamBody.data.id, "stopped");
+    const allowedResponse = await app.request(`/api/targets/${targetBody.data.id}`, {
+      body: JSON.stringify({ active: false }),
+      headers,
+      method: "PATCH",
+    });
+    expect(allowedResponse.status).toBe(200);
+    expect(getTarget(targetBody.data.id)?.active).toBe(false);
+  });
+
   it("streams global events over SSE via a signed URL", async () => {
     const signedResponse = await app.request("/api/events/signed-url", {
       body: JSON.stringify({ path: "/api/events/stream" }),

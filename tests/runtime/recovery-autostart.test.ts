@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -139,9 +140,9 @@ describe.skipIf(!hasSqlite())("consumeAutoStartMarker with DB", () => {
       targetId: target.id,
       title: "Live",
     });
-    setStreamStatus(stream.id, "running", { pid: 12_345 });
+    setStreamStatus(stream.id, "running", { pid: 999_999 });
     writeTombstone({
-      pid: 12_345,
+      pid: 999_999,
       status: "running",
       streamId: stream.id,
       writtenAt: new Date().toISOString(),
@@ -174,13 +175,46 @@ describe.skipIf(!hasSqlite())("consumeAutoStartMarker with DB", () => {
       targetId: target.id,
       title: "Live",
     });
-    setStreamStatus(stream.id, "running", { pid: 99 });
-    setStreamStatus(stream.id, "stopping", { pid: 99 });
+    setStreamStatus(stream.id, "running", { pid: 999_999 });
+    setStreamStatus(stream.id, "stopping", { pid: 999_999 });
 
     const recovered = recoverInterruptedStreams([stream.id]);
 
     expect(recovered).toEqual([]);
     expect(getStream(stream.id)?.status).toBe("pending");
     expect(getStream(stream.id)?.pid).toBeNull();
+  });
+  it("terminates an orphaned ffmpeg even when the stream is marked for auto-resume", async () => {
+    const source = createSource({ kind: "url", name: "Source", url: "https://example.com/video.mp4" });
+    const target = createTarget({
+      active: true,
+      ingestUrl: "rtmp://a.rtmp.youtube.com/live2",
+      label: "YouTube",
+      streamKey: "secret",
+    });
+    const stream = createStream({
+      loop: true,
+      recurrence: "none",
+      sourceId: source.id,
+      targetId: target.id,
+      title: "Live",
+    });
+    const orphan = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" });
+    await new Promise<void>((resolve) => orphan.once("spawn", resolve));
+    const exited = new Promise<void>((resolve) => orphan.once("exit", () => resolve()));
+    setStreamStatus(stream.id, "running", { pid: orphan.pid ?? null });
+    writeTombstone({
+      pid: orphan.pid ?? null,
+      status: "running",
+      streamId: stream.id,
+      writtenAt: new Date().toISOString(),
+    });
+
+    expect(recoverInterruptedStreams([stream.id])).toEqual([]);
+    await Promise.race([exited, new Promise<void>((_, reject) => setTimeout(() => reject(new Error("orphan not terminated")), 8000))]);
+
+    expect(getStream(stream.id)?.status).toBe("pending");
+    expect(getStream(stream.id)?.pid).toBeNull();
+    expect(listTombstones()).toEqual([]);
   });
 });

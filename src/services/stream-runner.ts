@@ -252,6 +252,8 @@ export function buildFfmpegArgs(input: {
     "copy",
     "-flvflags",
     "no_duration_filesize",
+    "-rw_timeout",
+    "15000000",
     "-f",
     "flv",
     output,
@@ -296,6 +298,8 @@ export async function startStream(streamId: string): Promise<StreamRecord | null
     if (stream.status === "running" && processes.has(streamId)) {
       throw new Error("Stream is already running or stopping");
     }
+    // Fresh start (not the reconnect path): give the run a full restart budget.
+    if (stream.status !== "running") restartAttempts.delete(streamId);
     const source = getSource(stream.sourceId);
     const target = getTarget(stream.targetId);
     if (source?.status !== "ready" || !source.filePath) throw new Error("Source is not ready");
@@ -313,6 +317,9 @@ export async function startStream(streamId: string): Promise<StreamRecord | null
       { stdio: ["ignore", "pipe", "pipe"] },
     );
     if (!child.pid) {
+      // Spawn failure is reported via a rejected "error" event; swallow it so it
+      // does not surface as an uncaught exception after the stream is failed.
+      child.on("error", () => undefined);
       const message = "Failed to spawn ffmpeg";
       stopRequested.delete(streamId);
       setStreamStatus(streamId, "failed", {

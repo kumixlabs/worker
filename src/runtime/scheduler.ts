@@ -3,7 +3,7 @@
  */
 
 import { addEvent } from "../db/events";
-import { listStreams, patchStream } from "../db/streams";
+import { getStream, listStreams, patchStream } from "../db/streams";
 import { fromZonedParts, zonedParts, zonedWeekday } from "../lib/timezone";
 import { reconcileOrphanedDbStreams, startStream, stopStream } from "../services/stream-runner";
 import type { StreamRecord } from "../types/stream";
@@ -11,7 +11,7 @@ import { readSettings } from "./config";
 
 type SchedulerAction = {
   streamId: string;
-  type: "start" | "stop";
+  type: "start" | "stop" | "reschedule";
 };
 
 type SchedulerStatus = {
@@ -96,7 +96,17 @@ export function computeNextSchedule(stream: StreamRecord, now = new Date()): str
   const rule = recurrenceRule(stream.recurrenceRule);
   const scheduledTime = stream.scheduledFor ? new Date(stream.scheduledFor).getTime() : NaN;
   const base = Number.isFinite(scheduledTime) ? new Date(scheduledTime) : now;
-  const parts = zonedParts(new Date(Math.max(base.getTime(), now.getTime())), timezone);
+  // Anchor the date near now so candidates exist, but keep the scheduled
+  // day-of-month and clock time so a stop/manual restart never drifts the
+  // occurrence.
+  const anchor = zonedParts(new Date(Math.max(base.getTime(), now.getTime())), timezone);
+  const scheduled = Number.isFinite(scheduledTime) ? zonedParts(base, timezone) : anchor;
+  const parts = {
+    ...anchor,
+    day: stream.recurrence === "monthly" ? scheduled.day : anchor.day,
+    hour: scheduled.hour,
+    minute: scheduled.minute,
+  };
   const [parsedHour, parsedMinute] = rule.time?.split(":").map(Number) ?? [];
   const ruleHour = Number.isFinite(parsedHour) ? (parsedHour as number) : parts.hour;
   const ruleMinute = Number.isFinite(parsedMinute) ? (parsedMinute as number) : parts.minute;
@@ -137,9 +147,36 @@ export function computeNextSchedule(stream: StreamRecord, now = new Date()): str
 }
 
 /**
- * Scans streams and produces the start/stop actions that are currently due.
+ * True when a stopped recurring stream was stopped at or after its current
+ * scheduledFor, meaning that occurrence already ran.
+ *
+ * @param stream - The stopped stream.
+ * @returns True when the current occurrence is consumed.
+ */
+function consumedOccurrence(stream: StreamRecord): boolean {
+  if (!stream.scheduledFor || !stream.stoppedAt) return false;
+  return new Date(stream.scheduledFor).getTime() <= new Date(stream.stoppedAt).getTime();
+}
+
+/**
+ * True when autoStopAt has elapsed for the current run. A run started after
+ * autoStopAt (manual restart of a missed window) has no auto-stop.
+ *
+ * @param stream - The running stream.
+ * @param now - The reference time.
+ * @returns True when the stream should auto-stop.
+ */
+function autoStopElapsed(stream: StreamRecord, now: Date): boolean {
+  if (!isDue(stream.autoStopAt, now)) return false;
+  if (!stream.startedAt) return true;
+  return new Date(stream.autoStopAt as string).getTime() > new Date(stream.startedAt).getTime();
+}
+
+/**
+ * Scans streams and produces the start/stop/reschedule actions that are due.
  * Pending streams past their scheduledFor are started; running/stopping streams
- * past their autoStopAt are stopped.
+ * past their autoStopAt are stopped. A recurring stream stopped during its own
+ * occurrence is advanced to the next one instead of restarting immediately.
  *
  * @param streams - The streams to evaluate.
  * @param now - The reference time.
@@ -148,20 +185,45 @@ export function computeNextSchedule(stream: StreamRecord, now = new Date()): str
 export function collectDueActions(streams: StreamRecord[], now = new Date()): SchedulerAction[] {
   return streams.flatMap((stream) => {
     const actions: SchedulerAction[] = [];
+    const windowElapsed = isDue(stream.autoStopAt, now);
     const canStart =
-      stream.status === "pending" ||
-      ((stream.status === "stopped" || stream.status === "failed") && stream.recurrence !== "none");
+      (stream.status === "pending" ||
+        ((stream.status === "stopped" || stream.status === "failed") &&
+          stream.recurrence !== "none")) &&
+      !windowElapsed;
     if (canStart && isDue(stream.scheduledFor, now)) {
-      actions.push({ streamId: stream.id, type: "start" });
+      actions.push({
+        streamId: stream.id,
+        type: stream.status === "stopped" && consumedOccurrence(stream) ? "reschedule" : "start",
+      });
     }
     if (
       (stream.status === "running" || stream.status === "stopping") &&
-      isDue(stream.autoStopAt, now)
+      autoStopElapsed(stream, now)
     ) {
       actions.push({ streamId: stream.id, type: "stop" });
     }
     return actions;
   });
+}
+
+/**
+ * Advances a stopped recurring stream to its next occurrence, carrying the
+ * scheduled window (autoStopAt - scheduledFor) over to it.
+ *
+ * @param stream - The stopped stream.
+ * @param now - The reference time.
+ */
+function advanceRecurringSchedule(stream: StreamRecord, now: Date): void {
+  const nextSchedule = computeNextSchedule(stream, now);
+  if (!nextSchedule) return;
+  const windowMs =
+    stream.autoStopAt && stream.scheduledFor
+      ? new Date(stream.autoStopAt).getTime() - new Date(stream.scheduledFor).getTime()
+      : 0;
+  const autoStopAt =
+    windowMs > 0 ? new Date(new Date(nextSchedule).getTime() + windowMs).toISOString() : null;
+  patchStream(stream.id, { scheduledFor: nextSchedule, autoStopAt });
 }
 
 /**
@@ -189,26 +251,15 @@ export async function tickScheduler(now = new Date()): Promise<SchedulerTickResu
             if (nextSchedule) patchStream(action.streamId, { scheduledFor: nextSchedule });
           }
         }
-      } else {
+      } else if (action.type === "stop") {
         const stopped = stopStream(action.streamId);
         if (stopped) {
           result.stopped.push(action.streamId);
-          if (stopped.recurrence !== "none") {
-            const nextSchedule = computeNextSchedule(stopped, now);
-            if (nextSchedule) {
-              const windowMs =
-                stopped.autoStopAt && stopped.scheduledFor
-                  ? new Date(stopped.autoStopAt).getTime() -
-                    new Date(stopped.scheduledFor).getTime()
-                  : 0;
-              const autoStopAt =
-                windowMs > 0
-                  ? new Date(new Date(nextSchedule).getTime() + windowMs).toISOString()
-                  : null;
-              patchStream(action.streamId, { scheduledFor: nextSchedule, autoStopAt });
-            }
-          }
+          if (stopped.recurrence !== "none") advanceRecurringSchedule(stopped, now);
         }
+      } else {
+        const stream = getStream(action.streamId);
+        if (stream) advanceRecurringSchedule(stream, now);
       }
     } catch (error) {
       addEvent(
