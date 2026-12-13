@@ -2,6 +2,41 @@
 
 All notable changes to Kumix Worker will be documented in this file.
 
+## [0.5.0] - 2026-12-13
+
+### Changed
+
+- `PATCH /api/targets/:id` with `active: false` returns `409 CONFLICT` while a stream on that target is `running`/`stopping`. Disabling a live target left FFmpeg running but made every reconnect fail with "Target is disabled"; stop the stream first. Label, ingest URL and stream key edits stay allowed during a live stream.
+- Scheduler: a recurring stream that was stopped at or after its `scheduledFor` (manual Stop, shutdown, clean FFmpeg exit) is now advanced to its next occurrence — carrying its auto-stop window — instead of being restarted on the next 30-second tick.
+- Scheduler: auto-stop only applies to a run that started before `autoStopAt`. A manual start after the window had passed was killed within 30 seconds. Streams whose whole window already elapsed while the worker was down are no longer catch-up started just to be stopped.
+- Scheduler: `computeNextSchedule` keeps the scheduled clock time and monthly day-of-month. Previously a daily stream without `recurrenceRule.time` drifted its start to whenever it was stopped, and a monthly stream stopped after local midnight moved to the wrong day of the month.
+- All root and dashboard dependencies updated to latest.
+- `hono` `^4.13.5` → `^5.0.2`. `hono-openapi@1.6.0` is not hono 5 compatible (peer `^4.11.2`, imports the removed `checkOptionalParameter` from `hono/utils/url`; upstream issue rhinobase/hono-openapi#336 is open), so the worker now ships its own metadata-only generator in `src/http/openapi.ts` (`describeRoute` + `openAPIRouteHandler`: tags, summary, description, responses, path parameters). `/openapi` output is content-identical (37 paths, same `getApiStreamsById`-style operation IDs) and works for `npm install -g` users too, where a `bun patch` would not apply.
+- Biome 2.6 + `@kumix/biome-config` 0.2: Tailwind class order enforced across `frontend/src` (formatting only).
+- Dockerfile Bun `1.4.0` → `1.4.5` (matches `packageManager`); `actions/setup-node` v6 → v7.
+- CI: `ci.yml` replaced by `lint.yml` + a reusable composite action `.github/actions/checks` (root + dashboard install, lint, typecheck, test, build).
+- `.github/CODEOWNERS` now lists user handles (`@kumixio`, `@lukmanaviccena`) instead of the organization `@kumixlabs`, which GitHub ignores (needs `@user` or `@org/team`), so reviews are auto-requested.
+
+### Fixed
+
+- A stream that had exhausted its 12 reconnect attempts got no reconnect budget on the next manual or scheduler start for the first 10 minutes (stale attempt counter), so a single FFmpeg hiccup after pressing Start meant permanent `failed`. The budget now resets on every fresh start.
+- FFmpeg output gets `-rw_timeout 15000000`: a silently dead RTMP connection (NAT timeout, dropped route without RST/FIN) now fails after 15 seconds and reconnects instead of hanging for the kernel TCP timeout (15–30 minutes) while the dashboard still showed `running`.
+- Crash recovery terminates an orphaned FFmpeg even when the stream is marked for auto-resume. Previously the auto-resume path skipped the PID check, so two processes could push the same stream key. Streams left `running` without a tombstone now also have their PID checked (still guarded by `isBeforeLastBoot` against PID reuse after reboot).
+- Spawn failure (`ENOENT` on the FFmpeg binary) no longer surfaces as an uncaught `error` event after the stream is marked `failed`.
+- `install.sh` piped through `curl | sudo bash`: `--help` now prints usage (previously `sed` on `$0` failed since `$0` is `bash`) and `--uninstall` confirmation reads from `/dev/tty` instead of the exhausted script stdin (previously aborted under `set -e`). Help no longer requires root.
+- `DOCKER.md` compose snippet had broken indentation (`container_name`, `image`, top-level `volumes`); now valid YAML and identical to `docker-compose.yml`.
+
+### Removed
+
+- `hono-openapi` and `@hono/standard-validator` dependencies (see `hono` 5 upgrade). No route used `resolver`/`validator`; request bodies are still validated with `z.safeParse`.
+
+### Docs
+
+- `LICENSE` is now MIT, matching `package.json`, README badges, CONTRIBUTING, and the Dockerfile label (was Apache 2.0).
+- README (EN + ID): YouTube Analytics section (`/streams/:id`, `GET /api/streams/:id/analytics`), keyframe interval in source details; ID README gains the one-line install section.
+- CONTRIBUTING: Bun 1.4.0 prerequisite, release via `bun run bump`, commit example no longer references `turbo.json`.
+- CODE_OF_CONDUCT: Contributor Covenant placeholders removed.
+
 ## [0.4.7] - 2026-08-18
 
 ### Fixed
