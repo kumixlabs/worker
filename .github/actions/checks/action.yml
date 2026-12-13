@@ -1,0 +1,41 @@
+name: "Checks"
+description: "Setup Bun, install, lint, typecheck, test, build"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Bun
+      uses: oven-sh/setup-bun@v2 # version comes from package.json "packageManager"; do not override
+
+    - name: Setup Bun cache
+      uses: actions/cache@v6
+      with:
+        path: ~/.bun/install/cache
+        key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-bun-
+
+    - name: Install dependencies
+      shell: bash
+      run: bun install --frozen-lockfile
+
+    - name: Install dashboard dependencies
+      shell: bash
+      working-directory: frontend
+      run: bun install --frozen-lockfile
+
+    - name: Lint worker and dashboard
+      shell: bash
+      run: bun run lint
+
+    - name: Check Types
+      shell: bash
+      run: bun run types:check
+
+    - name: Test
+      shell: bash
+      run: bun run test
+
+    - name: Build
+      shell: bash
+      run: bun run build

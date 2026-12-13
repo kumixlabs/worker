@@ -1,4 +1,5 @@
 ---
+
 name: Bug report
 about: Create a report to help us improve
 title: ""
@@ -11,7 +12,6 @@ A clear and concise description of what the bug is.
 
 **To Reproduce**
 Steps to reproduce the behavior:
-
 1.
 2.
 3.
@@ -27,9 +27,9 @@ A clear and concise description of what you expected to happen.
 
 **Environment:**
 
-- Package version: [e.g., 0.1.0]
+- Package version: [e.g., 0.5.0]
 - Node.js version: [e.g., 24.0.0]
-- Bun version (if applicable): [e.g., 1.3.0]
+- Bun version (if applicable): [e.g., 1.4.5]
 - OS: [e.g., macOS, Windows, Linux]
 - Browser (if applicable): [e.g., Chrome 120, Safari 17]
 
