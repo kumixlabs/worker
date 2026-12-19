@@ -2,7 +2,7 @@
 
 Self-hosted Kumix live-stream runner: local dashboard + API, SQLite, source cache, scheduler, FFmpeg/FFprobe.
 
-Package `@kumix/worker`, CLI `kumix-worker`. Node `>=24`, package manager `bun@1.4+`. Runtime is Node (not Bun) even though scripts use Bun.
+Package `@kumix/worker`, CLI `kumix-worker`. Node `>=24`, package manager `bun@1.5.0`. Runtime is Node (not Bun) even though scripts use Bun.
 
 ## Layout
 

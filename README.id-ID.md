@@ -200,7 +200,7 @@ kumix-worker update
 
 > **Catatan:** `kumix-worker update` hanya berfungsi untuk instalasi NPM. Untuk deployment Docker, pull image terbaru dan buat ulang container — lihat [DOCKER.md](./DOCKER.md#update-to-latest).
 
-Perintah development:
+Perintah pengembangan (Bun 1.5.0):
 
 ```bash
 bun install

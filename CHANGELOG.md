@@ -2,6 +2,12 @@
 
 All notable changes to Kumix Worker will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- Development and Docker builds now require Bun 1.5.0 or later. CI and Docker use Bun 1.5.0.
+
 ## [0.5.0] - 2026-12-13
 
 ### Changed

@@ -201,7 +201,7 @@ kumix-worker update
 
 > **Note:** `kumix-worker update` only works for NPM installs. To update a Docker deployment, pull the latest image and recreate the container — see [DOCKER.md](./DOCKER.md#update-to-latest).
 
-Development commands:
+Development commands (Bun 1.5.0):
 
 ```bash
 bun install
